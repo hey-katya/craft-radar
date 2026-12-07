@@ -51,9 +51,12 @@
       r.setStart(t, s - w.start);
       r.setEnd(t, e - w.start);
       var b = r.getBoundingClientRect();
+      // Measure as if the word still had its start offset, so redraws land in the same place.
+      var tf = getComputedStyle(w.el).transform, ty = tf === "none" ? 0 : new DOMMatrix(tf).m42;
+      var shift = parseFloat(getComputedStyle(h).fontSize) * 0.3 - ty;
       var line = lines.length && Math.abs(lines[lines.length - 1].top - b.top) < 6 ? lines[lines.length - 1] : null;
       if (line) { line.x2 = b.right; }
-      else lines.push({ top: b.top, x1: b.left, x2: b.right, h: b.height, bottom: b.bottom });
+      else lines.push({ top: b.top, x1: b.left, x2: b.right, h: b.height, bottom: b.bottom + shift });
     });
     svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("class", "rv-u");
@@ -110,9 +113,10 @@
     window.addEventListener("resize", check, { passive: true });
     document.addEventListener("visibilitychange", check);
     if ("ResizeObserver" in window) {
-      var last = h.clientWidth;
+      // Height too: the font size can change while the width stays the same.
+      var size = function () { return h.clientWidth + "x" + h.clientHeight; }, last = size();
       new ResizeObserver(function () {
-        if (h.clientWidth !== last) { last = h.clientWidth; underline(); }
+        if (size() !== last) { last = size(); underline(); }
       }).observe(h);
     }
   }

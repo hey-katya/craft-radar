@@ -49,7 +49,7 @@
       b.setAttribute("aria-pressed", String(state.topic === key));
       b.append(el("span", "lab", label), el("span", "n", String(count(key))));
       b.addEventListener("click", function () {
-        state.topic = key; state.page = 1; render();
+        state.topic = key; state.page = 1; render(); enter();
         var top = document.getElementById("issue").getBoundingClientRect().top;
         if (top < 0) document.getElementById("issue").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       });
@@ -57,7 +57,6 @@
     }
     rail.append(chip("all", "All"));
     GROUPS.forEach(function (g) {
-      rail.append(el("h2", null, g.name));
       g.topics.forEach(function (t) { rail.append(chip(t[0], t[1])); });
     });
   }
@@ -113,7 +112,6 @@
     var parts = [
       el("span", "author", i.owner),
       el("span", null, i.stars.toLocaleString("en-US") + " stars"),
-      el("span", null, "created " + fmtShort(i.created)),
       el("span", null, "updated " + fmtShort(i.pushed))
     ];
     parts.forEach(function (p, n) {
@@ -121,26 +119,31 @@
       meta.append(p);
     });
     body.append(meta);
-    var links = el("div", "links");
-    var gh = el("a", null, "Open on GitHub");
-    gh.href = "https://github.com/" + i.repo;
-    gh.target = "_blank";
-    gh.rel = "noopener";
-    links.append(gh);
-    if (i.demo) {
-      var d = el("a", null, "Try the live demo");
-      d.href = i.demo;
-      d.target = "_blank";
-      d.rel = "noopener";
-      links.append(d);
-    }
-    body.append(links);
+    var go = el("a", "go");
+    go.href = "https://github.com/" + i.repo;
+    go.target = "_blank";
+    go.rel = "noopener";
+    go.title = "Open on GitHub";
+    go.setAttribute("aria-label", "Open " + i.name + " on GitHub");
+    go.innerHTML = '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l8-8M5 4h7v7"/></svg><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l8-8M5 4h7v7"/></svg>';
+    body.append(go);
     art.append(m, body);
     return art;
   }
 
+  // Soft entrance for the cards after a tab, page or sort change.
+  function enter() {
+    if (reduce || !list.animate) return;
+    Array.prototype.forEach.call(list.children, function (c, n) {
+      c.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }],
+        { duration: 380, delay: Math.min(n, 4) * 50, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" });
+    });
+  }
+
   function render() {
-    buildRail();
+    // Update the tabs in place so their own colour transition can run.
+    if (!rail.firstChild) buildRail();
+    rail.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", String(c.dataset.topic === state.topic)); });
     list.replaceChildren();
     var shown = D.items.filter(matches);
     if (state.sort === "new") {
@@ -176,6 +179,7 @@
   function goTo(n) {
     state.page = n;
     render();
+    enter();
     var issue = document.getElementById("issue");
     if (issue.getBoundingClientRect().top < 0)
       issue.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
@@ -209,31 +213,7 @@
     if (ev.key === "Escape") { search.value = ""; state.q = ""; state.page = 1; render(); }
   });
 
-  document.getElementById("sort").addEventListener("change", function (ev) { state.sort = ev.target.value; state.page = 1; render(); });
-
-  /* theme: follows the system until the button is used, then the choice is saved */
-  var themeBtn = document.getElementById("theme");
-  var darkMQ = window.matchMedia("(prefers-color-scheme: dark)");
-  function isDark() {
-    var t = document.documentElement.getAttribute("data-theme");
-    return t ? t === "dark" : darkMQ.matches;
-  }
-  function labelTheme() { themeBtn.setAttribute("aria-label", isDark() ? "Switch to light theme" : "Switch to dark theme"); }
-  var saved = null;
-  try { saved = localStorage.getItem("craft-radar-theme"); } catch (e) {}
-  if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved);
-  labelTheme();
-  themeBtn.addEventListener("click", function () {
-    var next = isDark() ? "light" : "dark";
-    var root = document.documentElement;
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      root.classList.add("theming");
-      setTimeout(function () { root.classList.remove("theming"); }, 500);
-    }
-    document.documentElement.setAttribute("data-theme", next);
-    labelTheme();
-    try { localStorage.setItem("craft-radar-theme", next); } catch (e) {}
-  });
+  document.getElementById("sort").addEventListener("change", function (ev) { state.sort = ev.target.value; state.page = 1; render(); enter(); });
 
   render();
 })();
