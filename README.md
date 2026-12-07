@@ -1,4 +1,4 @@
-# Craft Radar
+# craft radar
 
 A hand-picked collection of open-source tools for designers and product people.
 
