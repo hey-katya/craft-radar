@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>List · craft radar</title>
+<meta name="description" content="A hand-picked collection of open-source tools for designers and product people.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500&display=swap">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%2316181a%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%276%27 fill=%27none%27 stroke=%27%236fcf9f%27 stroke-width=%273%27/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#issue">Skip to the list</a>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="#top">craft radar</a>
+    <nav class="nav" aria-label="Page">
+      <a href="#about">About</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro" aria-labelledby="h1">
+    <h1 id="h1" class="rv-pending">Open-source tools for designers, picked by hand.</h1>
+    <p>Skills, components and motion tools from GitHub, read one by one.</p>
+  </section>
+
+  <div class="layout" id="issue">
+    <nav class="rail" id="rail" aria-label="Topics"></nav>
+    <div>
+      <div class="bar">
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+        <label class="search">
+          <span class="visually-hidden">Search repositories</span>
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+          <input id="q" aria-label="Search repositories" type="search" placeholder="Search" autocomplete="off" spellcheck="false">
+          <button type="button" class="clear" aria-label="Clear search"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+        </label>
+        <label class="sort"><span class="visually-hidden">Sort</span>
+          <select id="sort">
+            <option value="new">Recently added</option>
+            <option value="curated">Curated order</option>
+          </select>
+        </label>
+        <div class="views" role="group" aria-label="View">
+          <span aria-current="page" role="img" aria-label="List view" title="List view"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 4h8M6 8h8M6 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01"/></svg></span>
+          <a href="./" aria-label="Gallery view" title="Gallery view"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></a>
+        </div>
+      </div>
+      <div id="list"></div>
+    </div>
+  </div>
+
+  <section class="subscribe" id="subscribe" aria-labelledby="sub-h">
+    <h2 id="sub-h">Subscribe<br>to updates</h2>
+    <div>
+      <p>Get new finds by email as I add them. I also write occasional personal essays.</p>
+      <a class="sub-btn" href="https://heykatya.substack.com/" target="_blank" rel="noopener">Subscribe on Substack</a>
+    </div>
+  </section>
+
+  <section class="about" id="about" aria-labelledby="about-h">
+    <h2 id="about-h">About</h2>
+    <div>
+      <p>craft radar is a hand-picked list of open-source repositories from GitHub for designers and product people.</p>
+      <p>Descriptions are written from each repository&rsquo;s README. Stars and dates come from GitHub and are refreshed from time to time.</p>
+    </div>
+  </section>
+
+  <footer class="foot">craft radar &middot; 2026 &middot; Made by <a href="https://www.linkedin.com/in/ekaterina-spiridonova/" target="_blank" rel="noopener">Katya</a></footer>
+</main>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="headline.js"></script>
+</body>
+</html>
