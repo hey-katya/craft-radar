@@ -226,7 +226,8 @@ h1.rv-on .rv-w { opacity: 1; transform: none; }
   .intro { padding-block: 24px 28px; }
   .intro p { font-size: 15px; }
   .item { grid-template-columns: 1fr; gap: 20px; padding-block: 32px; }
-  .media { width: 80%; }
+  .media { width: 100%; aspect-ratio: 2 / 1; }
+  .frame img { object-position: center; }
   .bar .status { width: 100%; }
   .bar .search { flex: 1; width: auto; min-width: 0; }
   .bar .search { padding: 0 10px; gap: 6px; }

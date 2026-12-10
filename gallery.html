@@ -134,6 +134,9 @@
 (function () {
   var TOPICS = { all:"All", explainers:"Visual explainers", taste:"Taste and rules", systems:"Interfaces and systems", motion:"Interface motion", video:"Demo videos", product:"Product work" };
   var W = 300, H = 236, LENS = 0.24;
+  // Phones start zoomed out so more cards fit; two fingers change it.
+  var MIN_ZOOM = 0.45, MAX_ZOOM = 1.5, zoom = matchMedia("(max-width: 720px)").matches ? 0.7 : 1;
+  var fingers = {}, pinch = null;
   var stage = document.getElementById("stage"), canvas = stage.querySelector("canvas");
   var panel = document.getElementById("card"), about = document.getElementById("about"), aboutBtn = document.getElementById("about-open"), nav = document.querySelector("nav");
   var all = window.RADAR.items.slice().reverse();
@@ -150,15 +153,15 @@
   var program = gl.createProgram();
   gl.attachShader(program, shader(gl.VERTEX_SHADER, "attribute vec2 p; varying vec2 uv; void main(){ uv=p*0.5+0.5; gl_Position=vec4(p,0.0,1.0); }"));
   gl.attachShader(program, shader(gl.FRAGMENT_SHADER, [
-    "precision highp float; uniform sampler2D tex; uniform vec2 res, size, off; uniform float k, p, fade, move; uniform vec2 cell; uniform vec3 bg; varying vec2 uv;",
+    "precision highp float; uniform sampler2D tex; uniform vec2 res, size, off; uniform float k, p, fade, move, z; uniform vec2 cell; uniform vec3 bg; varying vec2 uv;",
     "void main(){",
     " vec2 c=uv*2.0-1.0; float a=res.x/res.y; vec2 l=vec2(c.x*a,c.y);",
     " float r=dot(l,l)/(a*a+1.0); vec2 w=l/(1.0+k*(0.34*r+0.12*r*r));",
     " vec2 wu=vec2(w.x/a,w.y)*0.5+0.5;",
-    " vec2 world=vec2(wu.x*res.x-off.x,(1.0-wu.y)*res.y-off.y);",
+    " vec2 world=(vec2(wu.x*res.x,(1.0-wu.y)*res.y)-res*0.5)/z+res*0.5-off;",
     // Tag change: each card rises into place, the ones near the centre first.
     " vec2 mid=(floor(world/cell)+0.5)*cell;",
-    " float d=clamp(length(mid+off-res*0.5)/length(res*0.5),0.0,1.0);",
+    " float d=clamp(length((mid+off-res*0.5)*z)/length(res*0.5),0.0,1.0);",
     " float q=clamp((p-d*0.4*move)/(1.0-0.4*move),0.0,1.0); float e=1.0-pow(1.0-q,3.0);",
     " vec2 local=(world-mid)/mix(1.0,mix(0.9,1.0,e),move);",
     " vec2 at=fract((mid+local)/size);",
@@ -172,7 +175,7 @@
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]), gl.STATIC_DRAW);
   var p = gl.getAttribLocation(program, "p");
   gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
-  var U = {}; ["res","size","off","k","p","fade","move","cell","bg"].forEach(function (n) { U[n] = gl.getUniformLocation(program, n); });
+  var U = {}; ["res","size","off","k","z","p","fade","move","cell","bg"].forEach(function (n) { U[n] = gl.getUniformLocation(program, n); });
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 1);
   [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(function (n) { gl.texParameteri(gl.TEXTURE_2D, n, gl.LINEAR); });
@@ -228,7 +231,7 @@
 
   function draw() {
     gl.uniform2f(U.res, vw, vh); gl.uniform2f(U.size, cols * W, rows * H);
-    gl.uniform2f(U.off, pos.x, pos.y); gl.uniform1f(U.k, LENS);
+    gl.uniform2f(U.off, pos.x, pos.y); gl.uniform1f(U.k, LENS); gl.uniform1f(U.z, zoom);
     gl.uniform1f(U.p, prog); gl.uniform1f(U.fade, fade); gl.uniform1f(U.move, reduced.matches ? 0 : 1);
     gl.uniform2f(U.cell, W, H); gl.uniform3f(U.bg, bg[0], bg[1], bg[2]);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
@@ -256,7 +259,7 @@
     frame = moving ? requestAnimationFrame(tick) : 0;
   }
   function request() { if (!frame) { last = performance.now() - 16; frame = requestAnimationFrame(tick); } }
-  function pan(x, y, glide) { tau = glide || 0.09; goal.x += x; goal.y += y; request(); }
+  function pan(x, y, glide) { tau = glide || 0.09; goal.x += x / zoom; goal.y += y / zoom; request(); }
   function hold() { goal.x = pos.x; goal.y = pos.y; }
 
   function resize() {
@@ -270,7 +273,8 @@
   function itemAt(px, py) {
     var a = vw / vh, cx = (px / vw) * 2 - 1, cy = 1 - (py / vh) * 2, lx = cx * a;
     var r = (lx * lx + cy * cy) / (a * a + 1), q = 1 + LENS * (0.34 * r + 0.12 * r * r);
-    var wx = (lx / q / a * 0.5 + 0.5) * vw - pos.x, wy = (1 - (cy / q * 0.5 + 0.5)) * vh - pos.y;
+    var sx = (lx / q / a * 0.5 + 0.5) * vw, sy = (1 - (cy / q * 0.5 + 0.5)) * vh;
+    var wx = (sx - vw / 2) / zoom + vw / 2 - pos.x, wy = (sy - vh / 2) / zoom + vh / 2 - pos.y;
     var tw = cols * W, th = rows * H;
     var c = Math.floor((((wx % tw) + tw) % tw) / W), row = Math.floor((((wy % th) + th) % th) / H);
     return items[(row * cols + c) % items.length];
@@ -299,12 +303,41 @@
   document.getElementById("close").onclick = closeCard;
   document.getElementById("veil").onclick = closeCard;
 
+  function span() {
+    var p = Object.keys(fingers).map(function (id) { return fingers[id]; });
+    return { d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1, x: (p[0].x + p[1].x) / 2, y: (p[0].y + p[1].y) / 2 };
+  }
+  // Keeps the spot between the fingers under the fingers while the size changes.
+  function doPinch() {
+    var now = span(), next = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, pinch.zoom * now.d / pinch.d));
+    pos.x += (now.x - vw / 2) / next - (pinch.x - vw / 2) / zoom;
+    pos.y += (now.y - vh / 2) / next - (pinch.y - vh / 2) / zoom;
+    zoom = next; pinch.x = now.x; pinch.y = now.y;
+    hold(); request();
+  }
+  function lift(e) {
+    delete fingers[e.pointerId];
+    if (!pinch) return false;
+    if (!Object.keys(fingers).length) pinch = null;
+    return true;
+  }
   stage.addEventListener("pointerdown", function (e) {
     if (e.button !== 0) return;
+    if (e.pointerType === "touch") {
+      fingers[e.pointerId] = { x:e.clientX, y:e.clientY };
+      if (Object.keys(fingers).length === 2) {
+        drag = null; hold(); stage.setPointerCapture(e.pointerId);
+        var s = span(); pinch = { d:s.d, x:s.x, y:s.y, zoom:zoom };
+        return;
+      }
+      if (pinch) return;
+    }
     hold(); drag = { x:e.clientX, y:e.clientY, t:performance.now(), moved:0, vx:0, vy:0 };
     stage.classList.add("drag"); stage.setPointerCapture(e.pointerId);
   });
   stage.addEventListener("pointermove", function (e) {
+    if (fingers[e.pointerId]) fingers[e.pointerId] = { x:e.clientX, y:e.clientY };
+    if (pinch) { if (Object.keys(fingers).length === 2) doPinch(); return; }
     if (!drag) return;
     var dx = e.clientX - drag.x, dy = e.clientY - drag.y, now = performance.now(), dt = Math.max(8, now - drag.t);
     drag.moved += Math.abs(dx) + Math.abs(dy);
@@ -312,13 +345,14 @@
     drag.x = e.clientX; drag.y = e.clientY; drag.t = now; pan(dx, dy);
   });
   stage.addEventListener("pointerup", function (e) {
+    if (lift(e)) { stage.classList.remove("drag"); return; }
     if (!drag) return;
     var d = drag, click = d.moved < 6; drag = null; stage.classList.remove("drag");
     if (click) { hold(); open(itemAt(e.clientX, e.clientY)); return; }
     // A flick carries on; a drag that paused before release just settles.
     if (!reduced.matches && performance.now() - d.t < 80) pan(d.vx * 325, d.vy * 325, 0.325); else request();
   });
-  stage.addEventListener("pointercancel", function () { drag = null; stage.classList.remove("drag"); request(); });
+  stage.addEventListener("pointercancel", function (e) { lift(e); drag = null; stage.classList.remove("drag"); request(); });
   stage.addEventListener("wheel", function (e) {
     e.preventDefault(); pan(-e.deltaX, -e.deltaY);
   }, { passive:false });
