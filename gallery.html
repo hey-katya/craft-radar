@@ -55,7 +55,7 @@
   #card[hidden] ~ #veil { display:none; opacity:0; }
   @starting-style { #card:not([hidden]) { opacity:0; scale:.92; } #card:not([hidden]) ~ #veil { opacity:0; } }
   @media (prefers-reduced-motion: reduce) { #card, #card[hidden] { scale:1; transition:opacity .2s ease, display .2s allow-discrete; } @starting-style { #card:not([hidden]) { scale:1; } } }
-  aside img { width:100%; aspect-ratio:16/10; object-fit:cover; border-radius:8px; border:1px solid var(--line); }
+  aside img { width:100%; aspect-ratio:16/10; object-fit:cover; border-radius:12px; border:1px solid var(--line); }
   aside h2 { font:500 24px/1.2 "Bricolage Grotesque", sans-serif; margin:12px 0 6px; padding-right:30px; overflow-wrap:anywhere; }
   aside .meta { font:12px "JetBrains Mono", monospace; color:var(--muted); margin:10px 0 0; }
   .go { position:absolute; top:26px; right:68px; width:34px; height:34px; display:grid; place-items:center; overflow:hidden; border-radius:999px; background:var(--field); color:var(--ink); transition:background-color .2s ease, color .2s ease, transform .16s cubic-bezier(.23,1,.32,1); }
@@ -190,6 +190,13 @@
     return text + "…";
   }
 
+  // Rounded rectangle path, written out so older phones get it too.
+  function box(x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+
   function paint() {
     var hex = css("--paper").slice(1);
     bg = [0, 2, 4].map(function (n) { return parseInt(hex.substr(n, 2), 16) / 255; });
@@ -203,13 +210,15 @@
     for (var i = 0; i < cols * rows; i++) {
       var it = items[i % items.length], x = (i % cols) * W, y = Math.floor(i / cols) * H, img = images[it.img];
       ctx.fillStyle = css("--paper"); ctx.fillRect(x, y, W, H);
-      ctx.fillStyle = css("--tile"); ctx.fillRect(x + 8, y + 8, W - 16, H - 16);
+      ctx.fillStyle = css("--tile"); box(x + 8, y + 8, W - 16, H - 16, 12); ctx.fill();
       if (img && img.naturalWidth) {
         var iw = W - 32, ih = iw * 10 / 16, sc = Math.max(iw / img.naturalWidth, ih / img.naturalHeight);
         var sw = iw / sc, sh = ih / sc;
+        ctx.save(); box(x + 16, y + 16, iw, ih, 12); ctx.clip();
         ctx.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, x + 16, y + 16, iw, ih);
+        ctx.restore();
       }
-      ctx.strokeStyle = css("--line"); ctx.strokeRect(x + 8.5, y + 8.5, W - 17, H - 17); ctx.strokeRect(x + 16.5, y + 16.5, W - 33, (W - 32) * 10 / 16 - 1);
+      ctx.strokeStyle = css("--line"); box(x + 8.5, y + 8.5, W - 17, H - 17, 12); ctx.stroke(); box(x + 16.5, y + 16.5, W - 33, (W - 32) * 10 / 16 - 1, 12); ctx.stroke();
       ctx.fillStyle = css("--ink"); ctx.font = '600 15px "Geist", sans-serif';
       ctx.fillText(fit(it.name, W - 32), x + 16, y + H - 34);
       ctx.fillStyle = css("--muted"); ctx.font = '10px "JetBrains Mono", monospace';

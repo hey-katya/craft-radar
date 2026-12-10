@@ -132,7 +132,7 @@ button, input { font: inherit; color: inherit; }
 .item { padding-block: 32px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 28px; align-items: start; }
 .item:first-of-type { border-top: 0; padding-top: 8px; }
 /* One fixed 16:10 frame. The image fills it and is cropped to fit, from the top. */
-.media { display: block; position: relative; aspect-ratio: 16 / 10; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.media { display: block; position: relative; aspect-ratio: 16 / 10; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
 .frame { position: absolute; inset: 0; }
 .frame img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; transition: transform 0.7s var(--ease); }
 @media (hover: hover) and (pointer: fine) { .media:hover .frame img { transform: scale(1.035); } }
@@ -272,3 +272,11 @@ h1.rv-on .rv-w { opacity: 1; transform: none; }
   .chip:active { transform: scale(.97); box-shadow: none; }
 }
 @media (prefers-reduced-motion: reduce) { .go:active, .pg:active, .sub-btn:active, .chip:active { transform: none; } }
+
+/* Own clear button: the browser's one is blue on desktop and missing on phones. */
+.search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+.search .clear { position: relative; flex: none; display: grid; place-items: center; width: 20px; height: 20px; margin-right: -4px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; transition: color .16s ease, background-color .16s ease; }
+.search .clear svg { color: inherit; }
+.search .clear::after { content: ""; position: absolute; inset: -8px; }
+@media (hover: hover) and (pointer: fine) { .search .clear:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); } }
+.search input:placeholder-shown + .clear { display: none; }

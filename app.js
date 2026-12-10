@@ -209,6 +209,8 @@
   }
 
   search.addEventListener("input", function () { state.q = search.value.trim(); state.page = 1; render(); });
+  var clear = search.parentNode.querySelector(".clear");
+  if (clear) clear.addEventListener("click", function () { search.value = ""; state.q = ""; state.page = 1; render(); search.focus(); });
   search.addEventListener("keydown", function (ev) {
     if (ev.key === "Escape") { search.value = ""; state.q = ""; state.page = 1; render(); }
   });
